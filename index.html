@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini Royale | Game Hub</title>
+    <style>
+        :root {
+            --bg: #0a0a12;
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --accent: #7000ff;
+            --success: #00ffaa;
+            --error: #ff3366;
+            --text: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: radial-gradient(circle at top right, #1a1a2e, var(--bg));
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        nav {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            width: 100%;
+            padding: 20px 0;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            border-bottom: 1px solid var(--glass-border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: 1px solid var(--glass-border);
+            color: rgba(255,255,255,0.6);
+            padding: 10px 18px;
+            cursor: pointer;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .nav-btn.active {
+            background: var(--accent);
+            color: white;
+            border: none;
+            box-shadow: 0 0 15px rgba(112, 0, 255, 0.4);
+        }
+
+        .balance-card {
+            background: var(--glass);
+            padding: 15px 40px;
+            border-radius: 50px;
+            border: 1px solid var(--glass-border);
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .game-container {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            padding: 40px;
+            border-radius: 24px;
+            width: 90%;
+            max-width: 500px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            border: 1px solid var(--glass-border);
+        }
+
+        .game-container.active { display: flex; }
+
+        /* Game Links Styles */
+        .game-list {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .game-link-item {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 20px;
+            border-radius: 15px;
+            text-decoration: none;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--glass-border);
+            transition: 0.2s;
+        }
+
+        .game-link-item:hover {
+            background: var(--accent);
+            transform: scale(1.02);
+        }
+
+        /* Logic for Mines Grid */
+        .mines-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .mine-tile {
+            width: 60px;
+            height: 60px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            border: 1px solid var(--glass-border);
+        }
+
+        .action-btn {
+            padding: 12px 24px;
+            background: var(--accent);
+            border: none;
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <button class="nav-btn active" onclick="showGame('mines', this)">Mines</button>
+    <button class="nav-btn" onclick="showGame('slots', this)">Spin</button>
+    <button class="nav-btn" onclick="showGame('blackjack', this)">Blackjack</button>
+    <button class="nav-btn" onclick="showGame('poker', this)">Poker</button>
+    <button class="nav-btn" style="border-color: var(--success);" onclick="showGame('library', this)">My Games 🎮</button>
+</nav>
+
+<div class="balance-card">
+    <div style="font-size: 12px; opacity: 0.7;">TOTAL BALANCE</div>
+    <div style="font-size: 24px; color: var(--success); font-weight: bold;">$<span id="balance">500</span></div>
+</div>
+
+<div id="status-msg" style="margin-bottom: 20px; font-weight: bold; min-height: 24px;"></div>
+
+<!-- MINES -->
+<div id="mines" class="game-container active">
+    <h2>Easy Mines</h2>
+    <p style="font-size: 14px; opacity: 0.6;">3 Mines Hidden. High Odds.</p>
+    <div class="mines-grid" id="mines-grid"></div>
+    <div style="margin-top: 20px;">
+        <button class="action-btn" onclick="startMines()">START ($25)</button>
+        <button class="action-btn" id="cashout-btn" onclick="cashoutMines()" disabled>CASH OUT</button>
+    </div>
+</div>
+
+<!-- LIBRARY (GAMES TAB) -->
+<div id="library" class="game-container">
+    <h2>My Games Library</h2>
+    <p style="margin-bottom: 20px; opacity: 0.7;">Click a card to play your other games:</p>
+    
+    <div class="game-list">
+        <!-- Add your real links in the href below -->
+        <a href="#" class="game-link-item">
+            <span>🚀 Space Explorer</span>
+            <span>→</span>
+        </a>
+        <a href="#" class="game-link-item">
+            <span>🧩 Sudoku Deluxe</span>
+            <span>→</span>
+        </a>
+        <a href="#" class="game-link-item">
+            <span>🏁 Pixel Racer</span>
+            <span>→</span>
+        </a>
+        <a href="#" class="game-link-item">
+            <span>⚔️ Shadow RPG</span>
+            <span>→</span>
+        </a>
+    </div>
+</div>
+
+<!-- SLOTS -->
+<div id="slots" class="game-container">
+    <h2>Diamond Reels</h2>
+    <div id="slot-reels" style="font-size: 50px; letter-spacing: 10px; margin: 20px;">🍒🍒🍒</div>
+    <button class="action-btn" onclick="playSlots()">SPIN ($20)</button>
+</div>
+
+<!-- BLACKJACK & POKER PLACEHOLDERS -->
+<div id="blackjack" class="game-container"><h2>Blackjack</h2><p>Coming Soon!</p></div>
+<div id="poker" class="game-container"><h2>Video Poker</h2><p>Coming Soon!</p></div>
+
+<script>
+    let balance = 500;
+    let minePositions = [];
+    let multiplier = 1.5;
+    let playingMines = false;
+
+    // Fixed Switch Logic[span_2](start_span)[span_2](end_span)
+    function showGame(gameId, btn) {
+        document.querySelectorAll('.game-container').forEach(g => g.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        
+        document.getElementById(gameId).classList.add('active');
+        btn.classList.add('active');
+        document.getElementById('status-msg').innerText = "";
+    }
+
+    function updateUI() { document.getElementById('balance').innerText = balance; }
+
+    /* MINES LOGIC (EASY)[span_3](start_span)[span_3](end_span) */
+    function startMines() {
+        if(balance < 25) return;
+        balance -= 25; updateUI();
+        playingMines = true; multiplier = 1.5;
+        document.getElementById('cashout-btn').disabled = false;
+        minePositions = Array.from({length: 25}, (_, i) => i).sort(() => Math.random() - 0.5).slice(0, 3);
+        const grid = document.getElementById('mines-grid');
+        grid.innerHTML = '';
+        for(let i=0; i<25; i++) {
+            const t = document.createElement('div');
+            t.className = 'mine-tile';
+            t.onclick = () => {
+                if(!playingMines || t.innerText !== "") return;
+                if(minePositions.includes(i)) {
+                    t.innerText = '💣'; t.style.background = 'var(--error)';
+                    playingMines = false;
+                    document.getElementById('status-msg').innerText = "BOOM! You Lost.";
+                    document.getElementById('cashout-btn').disabled = true;
+                } else {
+                    t.innerText = '💎'; t.style.color = 'var(--success)';
+                    multiplier += 0.5;
+                    document.getElementById('status-msg').innerText = "Win: $" + Math.floor(25 * multiplier);
+                }
+            };
+            grid.appendChild(t);
+        }
+    }
+
+    function cashoutMines() {
+        balance += Math.floor(25 * multiplier);
+        playingMines = false;
+        document.getElementById('cashout-btn').disabled = true;
+        updateUI();
+        document.getElementById('status-msg').innerText = "Cashed Out Successfully!";
+    }
+
+    function playSlots() {
+        if(balance < 20) return;
+        balance -= 20; updateUI();
+        const syms = ['🍒', '💎', '7️⃣', '🔔'];
+        const res = [syms[Math.floor(Math.random()*4)], syms[Math.floor(Math.random()*4)], syms[Math.floor(Math.random()*4)]];
+        document.getElementById('slot-reels').innerText = res.join('');
+        if(res[0] === res[1] && res[1] === res[2]) { balance += 200; document.getElementById('status-msg').innerText = "JACKPOT!"; }
+        updateUI();
+    }
+</script>
+
+</body>
+</html>
